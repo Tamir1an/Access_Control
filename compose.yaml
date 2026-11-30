@@ -1,0 +1,33 @@
+x-common: &common
+  build: .
+  volumes:
+    - access_data:/app/data
+  restart: unless-stopped
+services:
+  camera:
+    <<: *common
+    command: uvicorn camera:app --host 0.0.0.0 --port 8001
+    ports: ["8001:8001"]
+    environment:
+      RECOGNITION_URL: http://recognition:8002
+      RECOGNITION_URLS: http://recognition:8002,http://recognition2:8006
+      AUTH_URL: http://authorization:8003
+      TURNSTILE_URL: http://turnstile:8004
+      EVENTS_URL: http://events:8005
+  recognition:
+    <<: *common
+    command: uvicorn recognition:app --host 0.0.0.0 --port 8002
+  recognition2:
+    <<: *common
+    command: uvicorn recognition:app --host 0.0.0.0 --port 8006
+  authorization:
+    <<: *common
+    command: uvicorn authorization:app --host 0.0.0.0 --port 8003
+  turnstile:
+    <<: *common
+    command: uvicorn turnstile:app --host 0.0.0.0 --port 8004
+  events:
+    <<: *common
+    command: uvicorn events:app --host 0.0.0.0 --port 8005
+volumes:
+  access_data:

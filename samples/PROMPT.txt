@@ -1,0 +1,4 @@
+Synthetic demo images were made with the built-in ImageGen tool.
+
+Prompt:
+Use case: photorealistic-natural. Asset type: synthetic face recognition demo dataset. Create a 2 by 2 contact sheet with FOUR DISTINCT fictional adult university people, one head-and-shoulders portrait in each equal quadrant. Top-left: young East Asian man with short black hair and round glasses. Top-right: young Black woman with short natural hair. Bottom-left: middle-aged White man with curly brown hair and beard. Bottom-right: young South Asian woman with long dark hair. Every face centered, straight toward camera, neutral expression, evenly lit, plain light gray background. Clear separation at exact center lines and generous space around each face so the four quadrants can be cropped independently. Photorealistic identification-photo style. No text, logos, watermarks, borders, overlapping subjects, or real people.

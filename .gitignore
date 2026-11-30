@@ -1,0 +1,11 @@
+.venv/
+.idea/
+__pycache__/
+*.py[cod]
+*.log
+
+# Local runtime database and SQLite sidecar files
+data/*.db
+data/*.db-*
+
+.DS_Store

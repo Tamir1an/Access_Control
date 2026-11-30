@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Контроль доступа · Университет</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/registry.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">CG</span><span><strong>UniGate</strong><small>Учебная система контроля доступа</small></span></div>
+    <nav aria-label="Разделы">
+      <button class="nav active" data-tab="pass">Проход</button>
+      <button class="nav" data-tab="people">Люди</button>
+      <button class="nav" data-tab="topology">Топология и данные</button>
+      <button class="nav" data-tab="events">Журнал</button>
+    </nav>
+    <div id="connection" class="connection">Проверка узлов…</div>
+  </header>
+
+  <main>
+    <section class="page-head">
+      <div><p class="eyebrow">Распределённая система</p><h1>Контроль доступа по лицу</h1><p class="subtitle">OpenCV YuNet и SFace · веб-камера или файл · виртуальный турникет</p></div>
+      <div class="metrics"><div><span>Разрешено</span><strong id="allowedCount">0</strong></div><div><span>Отказы</span><strong id="deniedCount">0</strong></div><div><span>В базе</span><strong id="peopleCount">0</strong></div></div>
+    </section>
+
+    <section class="tab-panel active" id="tab-pass">
+      <div class="main-grid">
+        <section class="panel camera-panel">
+          <div class="panel-heading"><div><p class="eyebrow">01 · Сканирование</p><h2>Камера</h2></div><span id="cameraBadge" class="badge neutral">Камера выключена</span></div>
+          <div class="camera-stage" id="cameraStage">
+            <video id="cameraVideo" autoplay playsinline muted></video>
+            <canvas id="faceOverlay"></canvas>
+            <div id="cameraPlaceholder" class="camera-placeholder"><span class="camera-icon">◎</span><strong>Включите камеру</strong><small>Лицо будет проверяться автоматически</small></div>
+            <div class="scan-corners" aria-hidden="true"></div>
+          </div>
+          <div class="camera-actions">
+            <button class="button primary" id="startCamera">Включить камеру</button>
+            <button class="button outline" id="stopCamera" disabled>Остановить</button>
+            <label class="button outline file-label">Проверить фото<input id="passFile" type="file" accept="image/*" hidden></label>
+          </div>
+          <p class="helper">Для реального времени разрешите браузеру доступ к камере. Проверка выполняется на этом компьютере.</p>
+          <div class="demo-strip"><span>Быстрый показ:</span><button data-demo="001">Разрешён</button><button data-demo="002">Запрещён</button><button data-demo="unknown">Незнакомое лицо</button></div>
+        </section>
+
+        <section class="panel result-panel">
+          <div class="panel-heading"><div><p class="eyebrow">02 · Решение</p><h2>Виртуальный турникет</h2></div><span id="decisionBadge" class="badge neutral">Ожидание</span></div>
+          <div class="gate-scene" id="gateScene" aria-label="Состояние турникета">
+            <div class="gate-wall left"></div><div class="gate-wall right"></div>
+            <div class="gate-rotor"><i></i><i></i><i></i><b></b></div>
+            <div class="gate-light" id="gateLight"></div><div class="gate-floor"></div>
+            <div class="gate-message" id="gateMessage">Ожидание человека</div>
+          </div>
+          <div class="similarity"><div class="similarity-head"><span>Сходство лица</span><strong id="similarityValue">—</strong></div><div class="meter"><div id="similarityBar"></div><span id="thresholdMark"></span></div><small id="thresholdText">Порог распознавания: 50%</small></div>
+          <div class="result-fields"><div><span>Человек</span><strong id="personName">—</strong></div><div><span>Права доступа</span><strong id="accessText">—</strong></div><div><span>Результат</span><strong id="resultText">Ожидание сканирования</strong></div></div>
+          <p class="helper">Процент показывает косинусное сходство признаков SFace. Это не вероятность правильной идентификации.</p>
+        </section>
+      </div>
+      <section class="panel recent-panel"><div class="panel-heading"><div><p class="eyebrow">03 · Последние события</p><h2>Попытки прохода</h2></div><button class="text-button" id="refreshPass">Обновить</button></div><div id="recentEvents" class="event-list"></div></section>
+    </section>
+
+    <section class="tab-panel" id="tab-people">
+      <div class="people-grid">
+        <section class="panel"><div class="panel-heading"><div><p class="eyebrow">Регистрация</p><h2>Добавить человека</h2></div></div>
+          <form id="enrollForm">
+            <div class="form-grid"><label>ID<input name="id" id="personId" maxlength="32" pattern="[A-Za-z0-9_-]+" placeholder="Например 004" required></label><label>ФИО<input name="full_name" maxlength="100" placeholder="Имя человека" required></label><label>Роль<select name="role"><option>Студент</option><option>Преподаватель</option><option>Сотрудник</option></select></label><label>Доступ<select name="allowed"><option value="true">Разрешён</option><option value="false">Запрещён</option></select></label></div>
+            <div class="photo-row"><div class="photo-preview"><img id="enrollPreview" alt="Выбранное фото"><span id="photoPlaceholder">Фото лица</span></div><div class="photo-actions"><label class="button outline file-label">Выбрать файл<input id="enrollFile" type="file" accept="image/*" hidden></label><button type="button" class="button outline" id="capturePhoto">Снять с веб-камеры</button><small>На изображении должно быть ровно одно лицо. Учебные данные храните только с согласия человека.</small></div></div>
+            <div class="enroll-camera-wrap" id="enrollCameraWrap"><video id="enrollVideo" autoplay playsinline muted></video></div>
+            <button class="button primary submit" type="submit">Добавить в базу</button><p id="enrollMessage" class="form-message" role="status"></p>
+          </form>
+        </section>
+        <section class="panel"><div class="panel-heading"><div><p class="eyebrow">Реестр</p><h2>Зарегистрированные люди</h2></div><span id="registryCount" class="badge neutral">0 записей</span></div><div id="peopleList" class="people-list"></div></section>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-topology">
+      <section class="panel"><div class="panel-heading"><div><p class="eyebrow">Вычислительные узлы</p><h2>Топология системы</h2></div></div><p class="section-note">Каждый сервис запускается отдельно и общается по HTTP. Обработка кадра и проверка прав не находятся в одной программе.</p>
+        <div class="topology"><div class="topo-node"><span>01</span><strong>Камера и веб</strong><small>порт 8001<br>кадр и интерфейс</small></div><div class="topo-arrow">→</div><div class="topo-node"><span>02</span><strong>Распознавание</strong><small>8002 и 8006<br>YuNet + SFace</small></div><div class="topo-arrow">→</div><div class="topo-node"><span>03</span><strong>Авторизация</strong><small>порт 8003<br>права доступа</small></div><div class="topo-arrow">→</div><div class="topo-node"><span>04</span><strong>Турникет</strong><small>порт 8004<br>открыть или закрыть</small></div></div>
+        <div class="topology-branch"><span>Камера</span><span>→</span><span>Журнал событий · порт 8005</span><span>→</span><span>SQLite system.db</span></div>
+        <div id="nodeStatuses" class="node-statuses"></div>
+      </section>
+      <section class="panel"><div class="panel-heading"><div><p class="eyebrow">Связи данных</p><h2>Диаграмма таблиц</h2></div></div>
+        <div class="er-diagram"><div class="er-card"><h3>people</h3><p><b>PK</b> id · TEXT</p><p>full_name · TEXT</p><p>role · TEXT</p><p>allowed · BOOL</p><p>photo · BLOB</p><p>created_at · TEXT</p></div><div class="er-links"><div>1 ──────── N<br><small>people.id → face_templates.person_id</small></div><div>1 ──────── N<br><small>people.id → passage_events.person_id</small></div></div><div class="er-children"><div class="er-card"><h3>face_templates</h3><p><b>PK</b> id · INTEGER</p><p><b>FK</b> person_id · TEXT</p><p>embedding · BLOB</p><p>model · TEXT</p><p>created_at · TEXT</p></div><div class="er-card"><h3>passage_events</h3><p><b>PK</b> id · INTEGER</p><p><b>FK</b> person_id · TEXT, NULL</p><p>camera_id · TEXT</p><p>similarity_percent · REAL</p><p>access, reason, timestamp · TEXT</p></div></div></div>
+        <p class="section-note">Один человек может иметь несколько шаблонов лица и много событий прохода. У неизвестного лица person_id в журнале пустой. Внешние ключи заданы в SQLite. Техническая таблица demo_seed_suppressed(person_id) хранит ID удалённых демонстрационных записей и не имеет внешних ключей.</p>
+      </section>
+    </section>
+
+    <section class="tab-panel" id="tab-events"><section class="panel"><div class="panel-heading"><div><p class="eyebrow">Аудит</p><h2>Журнал проходов</h2></div><button class="button outline" id="refreshEvents">Обновить</button></div><div class="table-scroll"><table><thead><tr><th>Время UTC</th><th>Камера</th><th>Человек</th><th>Сходство</th><th>Решение</th><th>Причина</th><th>Турникет</th></tr></thead><tbody id="eventsBody"></tbody></table></div></section></section>
+  </main>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

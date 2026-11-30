@@ -1,0 +1,19 @@
+.person-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.delete-person {
+  border: 1px solid #f1cbcb;
+  background: #fff;
+  border-radius: 7px;
+  padding: 6px 8px;
+  color: #b94d4d;
+  font-size: 10px;
+}
+.delete-person:hover { background: #fff1f0; }
+.delete-person:disabled { opacity: .5; cursor: wait; }
+@media (max-width: 760px) {
+  .person-card { flex-wrap: wrap; }
+  .person-actions { width: 100%; justify-content: flex-end; }
+}
